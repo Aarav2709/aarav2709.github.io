@@ -4,9 +4,9 @@ on:
   push:
     branches: ["main"]
 
-  # Yearly rebuild keeps the age current.
+  # Daily rebuild keeps GitHub star counts (fetched at build time) and the age current.
   schedule:
-    - cron: "30 0 27 9 *"
+    - cron: "0 0 * * *"
 
   workflow_dispatch:
 

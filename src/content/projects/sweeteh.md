@@ -4,5 +4,5 @@ description: "A desktop shell for Hyprland, written in QML."
 tech:
   - QML
 github: "https://github.com/Aarav2709/Sweeteh"
-order: 8
+order: 9
 ---

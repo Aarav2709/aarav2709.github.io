@@ -8,6 +8,10 @@ import rehypeBlogFeatures from "./src/plugins/rehypeBlogFeatures.mjs";
 
 export default defineConfig({
   site: "https://aarav2709.github.io",
+  build: {
+    // The site's CSS is small; inlining removes render-blocking requests.
+    inlineStylesheets: "always",
+  },
   markdown: {
     syntaxHighlight: false,
     processor: unified({

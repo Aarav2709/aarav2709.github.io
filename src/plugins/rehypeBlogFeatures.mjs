@@ -72,6 +72,17 @@ function enhanceDiff(pre) {
   }
 }
 
+// GFM task list checkboxes have no label; name them after their item text.
+function labelTaskCheckbox(item) {
+  const checkbox = item.children?.find(
+    (child) => isElement(child, "input") && child.properties?.type === "checkbox",
+  );
+
+  if (checkbox) {
+    checkbox.properties = { ...checkbox.properties, ariaLabel: getText(item).trim() };
+  }
+}
+
 function toFigure(image) {
   const caption = image.properties?.title;
   const zoom = element(
@@ -107,6 +118,10 @@ function enhanceChildren(node, slug) {
 
     if (child.tagName === "pre") {
       enhanceDiff(child);
+    }
+
+    if (child.tagName === "li") {
+      labelTaskCheckbox(child);
     }
 
     if ("data-rehype-pretty-code-figure" in (child.properties ?? {})) {

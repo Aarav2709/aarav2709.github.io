@@ -121,7 +121,8 @@ a:hover {
 }
 
 .js .reveal {
-  opacity: 0;
+  /* Not 0: Chrome skips fully transparent elements for LCP, which delays it until JS reveals them. */
+  opacity: 0.01;
   transform: translateY(14px);
   transition:
     opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),

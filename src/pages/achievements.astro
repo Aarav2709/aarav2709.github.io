@@ -73,8 +73,8 @@ const achievements = [
     />
 
     <div class="achievementList">
-      {achievements.map((achievement) => (
-        <AchievementCard {...achievement} />
+      {achievements.map((achievement, index) => (
+        <AchievementCard {...achievement} priority={index === 0} />
       ))}
     </div>
 

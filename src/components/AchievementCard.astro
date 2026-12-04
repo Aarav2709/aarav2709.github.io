@@ -8,6 +8,7 @@ interface Props {
   detail?: string;
   image?: ImageMetadata;
   imageAlt?: string;
+  priority?: boolean;
 }
 
 const {
@@ -16,6 +17,7 @@ const {
   detail,
   image,
   imageAlt = "",
+  priority = false,
 } = Astro.props;
 
 // Full-size WebP for the viewer.
@@ -39,7 +41,9 @@ const fullImage = image
         widths={[400, 700, 1000]}
         sizes="(max-width: 760px) 100vw, 29rem"
         format="webp"
-        loading="lazy"
+        quality={60}
+        loading={priority ? "eager" : "lazy"}
+        fetchpriority={priority ? "high" : "auto"}
       />
       <span aria-hidden="true">View image</span>
     </button>
