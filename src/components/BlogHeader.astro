@@ -1,4 +1,7 @@
 ---
+import Icon from "./Icon.astro";
+import Sticker from "./Sticker.astro";
+
 interface Props {
   title: string;
   description: string;
@@ -7,26 +10,78 @@ interface Props {
 const { title, description } = Astro.props;
 ---
 
-<header class="blogHeader reveal">
-  <slot />
-  <h1>{title}</h1>
+<header class="blogHeader">
+  <a href="/blog" class="back"><Icon name="arrow-left" /> Back to blog</a>
+  <div class="stamp"><slot /></div>
+  <h1><span class="label">{title}</span><Sticker name="notebook" class="note" /></h1>
   <p>{description}</p>
 </header>
 
 <style>
 .blogHeader {
   display: grid;
-  gap: 0.9rem;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid var(--border-color);
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  justify-self: start;
+  color: var(--accent-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: translate 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.back:hover {
+  translate: -4px 0;
+}
+
+.stamp {
+  justify-self: start;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-alpha);
+  color: var(--accent-color);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: var(--sticker-shadow);
+  rotate: -1.5deg;
+}
+
+.stamp :global(p) {
+  color: inherit;
 }
 
 h1 {
-  color: var(--accent-color);
-  font-size: clamp(2.3rem, 6vw, 3.4rem);
+  position: relative;
+  margin: 0.4rem 0 0.2rem;
+  color: var(--ink);
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
   font-weight: 700;
-  letter-spacing: -0.05em;
-  line-height: 1.02;
+  letter-spacing: -0.04em;
+  line-height: 1.28;
+}
+
+.label {
+  padding: 0 0.22em 0.04em;
+  border-radius: 0.14em;
+  background: var(--leaf);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  box-shadow: var(--sticker-shadow);
+}
+
+h1 :global(.note) {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 0.2em;
+  vertical-align: -0.1em;
+  rotate: 12deg;
 }
 
 p {

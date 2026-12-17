@@ -1,4 +1,4 @@
-export interface RepoStats {
+interface RepoStats {
   stars: number;
 }
 
@@ -63,7 +63,7 @@ async function fromShields(owner: string, repo: string): Promise<RepoStats | nul
   }
 }
 
-export async function getRepoStats(githubUrl: string): Promise<RepoStats> {
+async function getRepoStats(githubUrl: string): Promise<RepoStats> {
   const parsed = parseGitHubRepo(githubUrl);
   if (!parsed) return { stars: 0 };
 

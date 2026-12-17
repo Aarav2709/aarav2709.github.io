@@ -3,10 +3,11 @@ import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import BlogHeader from "../../components/BlogHeader.astro";
 import BlogMeta from "../../components/BlogMeta.astro";
+import Icon from "../../components/Icon.astro";
 import ImageViewer from "../../components/ImageViewer.astro";
 import MarkdownContent from "../../components/MarkdownContent.astro";
 import Layout from "../../layouts/Layout.astro";
-import { getPosts, readingTime } from "../../utils/blog";
+import { getPosts } from "../../utils/blog";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -29,12 +30,25 @@ const { Content } = await render(post);
   <main id="main-content" class="page">
     <article class="article">
       <BlogHeader title={post.data.title} description={post.data.description}>
-        <BlogMeta date={post.data.date} minutes={readingTime(post.body)} />
+        <BlogMeta date={post.data.date} />
       </BlogHeader>
 
-      <MarkdownContent>
-        <Content />
-      </MarkdownContent>
+      <div class="nb" id="post-book" data-nb-flow>
+        <div class="nb-pages">
+          <div class="nb-page">
+            <MarkdownContent>
+              <Content />
+            </MarkdownContent>
+          </div>
+        </div>
+      </div>
+
+      <div class="nb-bar postBar" data-nb-bar="post-book">
+        <button type="button" data-nb-prev aria-label="Previous page" data-cursor="back"><Icon name="arrow-left" /></button>
+        <p class="nb-count" aria-live="polite"><span data-nb-now>1</span> / <span data-nb-total>1</span></p>
+        <p class="chapter" data-nb-title></p>
+        <button type="button" data-nb-next aria-label="Next page" data-cursor="turn"><Icon name="arrow-right" /></button>
+      </div>
     </article>
 
     <ImageViewer />
@@ -42,6 +56,11 @@ const { Content } = await render(post);
 </Layout>
 
 <script>
+  import { initNotebook } from "../../scripts/notebook";
+
+  const book = document.getElementById("post-book");
+  if (book) initNotebook(book);
+
   document.addEventListener("click", async (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>("[data-code-copy]");
     const code = button?.closest("figure")?.querySelector("pre code");
@@ -67,13 +86,86 @@ const { Content } = await render(post);
 }
 
 .article {
-  max-width: var(--content-width);
+  max-width: 50rem;
   margin: 0 auto;
+}
+
+/* notebook goes wider than the header, two page spread. */
+.nb {
+  --page-h: clamp(26rem, calc(100svh - 10rem), 44rem);
+  width: min(76rem, calc(100vw - 2 * var(--container-padding)));
+  margin-left: 50%;
+  translate: -50% 0;
+}
+
+.nb :global(.markdownContent) {
+  font-size: 0.98rem;
+}
+
+/* big pics shrink to fit the page, frame hugs the pic. */
+.nb :global(.blogFigure) {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.nb :global(.blogFigure img) {
+  width: auto;
+  max-width: 100%;
+  max-height: calc(var(--page-h) - 15rem);
+  margin: 0 auto;
+}
+
+/* caption wraps to the pic's width instead of stretching the frame. */
+.nb :global(.blogFigure figcaption) {
+  width: 0;
+  min-width: 100%;
+}
+
+.postBar {
+  width: fit-content;
+  margin-inline: auto;
+  max-width: 100%;
+  padding: 0.4rem 0.5rem;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--border-color), var(--shadow-raised);
+}
+
+.postBar button {
+  box-shadow: none;
+  background: var(--accent-alpha);
+}
+
+.chapter {
+  max-width: 16rem;
+  overflow: hidden;
+  color: var(--card-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chapter:empty {
+  display: none;
 }
 
 @media (max-width: 768px) {
   .page {
     padding-top: 6.5rem;
+    padding-inline: 1.25rem;
+  }
+
+  .chapter {
+    max-width: 9rem;
+  }
+
+  .nb {
+    --page-h: clamp(24rem, calc(100svh - 9rem), 40rem);
+    width: auto;
+    margin-left: 0;
+    translate: none;
   }
 }
 </style>

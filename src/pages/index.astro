@@ -1,160 +1,527 @@
 ---
+import { getCollection } from "astro:content";
+import Icon from "../components/Icon.astro";
+import Sticker from "../components/Sticker.astro";
 import Layout from "../layouts/Layout.astro";
 import { getAge } from "../utils/age";
+import { withRepoStats } from "../utils/github";
+import { socials } from "../utils/icons";
+
+const hidden = ["passion-indicator", "spanklaptop"];
+const projects = (await withRepoStats(await getCollection("projects")))
+  .filter((p) => !hidden.includes(p.id))
+  .sort((a, b) => a.data.order - b.data.order || b.stars - a.stars)
+  .slice(0, 5);
+
+const inks = ["var(--leaf)", "var(--moss)", "var(--sky)"];
+
+// where each note lands on big screens, side, nudge, top, tilt.
+const spots = [
+  { side: "onLeft", dx: 1.5, y: 70, r: -6 },
+  { side: "onRight", dx: 1, y: 60, r: 5 },
+  { side: "onLeft", dx: 5, y: 400, r: 4 },
+  { side: "onRight", dx: 4.5, y: 430, r: -4 },
+  { side: "onLeft", dx: 1, y: 730, r: -3 },
+];
+
+const cards = projects.map((p, i) => ({
+  title: p.data.title,
+  description: p.data.description,
+  tech: p.data.tech,
+  stars: p.stars,
+  hasRepo: Boolean(p.data.github),
+  url: p.data.live ?? p.data.github ?? p.data.buttons?.[0]?.url ?? "/projects",
+  color: inks[i % inks.length],
+  spot: spots[i],
+}));
+
+// fixed stars for the sky, same every build.
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+// keep stars off the name.
+const starAt = () => {
+  let x = rand() * 100;
+  const y = rand() * 92;
+  if (x > 26 && x < 74 && y > 12 && y < 80) x = x < 50 ? x - 24 : x + 24;
+  return { x, y };
+};
+const stars = Array.from({ length: 30 }, () => ({
+  ...starAt(),
+  s: 5 + rand() * 11,
+  d: rand() * 6,
+  t: 2.5 + rand() * 4,
+  kind: rand() > 0.72 ? "plus" : "spark",
+}));
+
+const links = [socials.github, socials.linkedin, socials.email, socials.rss];
 ---
 
 <Layout>
-  <main id="main-content">
-    <section class="hero">
-      <h1 class="hero-title">
-        Aarav<br />
-        Gupta
-      </h1>
+  <main id="main-content" class="home">
+    <div class="sky" aria-hidden="true">
+      {stars.map((st) => (
+        <span
+          class:list={["star", st.kind, st.y > 10 && st.y < 82 && "band"]}
+          style={`left:${st.x.toFixed(2)}%;top:${st.y.toFixed(2)}%;--s:${st.s.toFixed(1)}px;--d:${st.d.toFixed(2)}s;--t:${st.t.toFixed(2)}s`}
+        ></span>
+      ))}
+    </div>
 
-      <p class="hero-subtitle">
-        {getAge()} year old developer building software, games, and things I find
-        interesting.
+    <section class="intro">
+      <h1 class="name" aria-label="Aarav Gupta">
+        <span class="label-sticker first" aria-hidden="true">Aarav</span>
+        <span class="label-sticker dark second" aria-hidden="true">Gupta</span>
+        <Sticker name="seedling" class="seal" />
+      </h1>
+    </section>
+
+    <section class="note" aria-label="About">
+      <p class="lead">
+        Heyy, I'm Aarav
+        <Sticker name="hi" class="emoji" />.
+        I'm a {getAge()} year old dev who just loves{" "}
+        <span class="brush">creating things with code<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13 C 40 6, 90 5, 130 8 S 185 12, 197 7" /></svg></span>.
       </p>
 
-      <div class="links hero-links">
-        <a href="mailto:aaravgupta2709@proton.me" aria-label="Mail">
-          <svg viewBox="0 0 24 24">
-            <path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z"/>
-          </svg>
-        </a>
+      <p>
+        I've always been super curious about how stuff works. Software
+        <Sticker name="laptop" class="emoji" />,
+        computers, games
+        <Sticker name="game" class="emoji" />,
+        aircraft
+        <Sticker name="plane" class="emoji" />,
+        space
+        <Sticker name="planet" class="emoji" />,
+        you name it. I wanna know the little details behind all of it :)
+      </p>
+    </section>
 
+    <section class="desk" aria-label="Projects">
+      {cards.map((card) => (
         <a
-          href="https://github.com/Aarav2709"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub"
+          href={card.url}
+          target={card.url.startsWith("http") ? "_blank" : undefined}
+          rel={card.url.startsWith("http") ? "noopener noreferrer" : undefined}
+          class:list={["piece", "sticky", card.spot.side]}
+          style={`--r:${card.spot.r}deg;--dx:${card.spot.dx}rem;--y:${card.spot.y}px;--c:${card.color}`}
         >
-          <svg viewBox="0 0 24 24">
-            <path fill="currentColor" d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.2 11.39.6.11.82-.26.82-.58v-2.05c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.48.99.11-.77.42-1.3.76-1.6-2.66-.3-5.46-1.33-5.46-5.92 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.6-2.8 5.61-5.47 5.91.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5Z"/>
-          </svg>
+          <span class="title">{card.title}</span>
+          <span class="desc">{card.description}</span>
+          <span class="row foot">
+            <span class="chip">{card.tech[0]}</span>
+            {card.hasRepo && <span class="stars"><Icon name="star" />{card.stars}</span>}
+          </span>
         </a>
+      ))}
+    </section>
 
-        <a
-          href="https://linkedin.com/in/aarav2709"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="LinkedIn"
-        >
-          <svg viewBox="0 0 24 24">
-            <path fill="currentColor" d="M6.94 8.5A1.94 1.94 0 1 1 7 4.62a1.94 1.94 0 0 1-.06 3.88ZM5.2 9.8h3.5V20H5.2V9.8Zm5.7 0h3.35v1.39h.05c.47-.89 1.62-1.83 3.34-1.83 3.57 0 4.23 2.35 4.23 5.4V20h-3.5v-4.65c0-1.11 0-2.54-1.55-2.54s-1.78 1.2-1.78 2.46V20h-3.5V9.8Z"/>
-          </svg>
-        </a>
+    <section class="between" aria-label="Why I build">
+      <p class="statement">I build stuff cause I genuinely enjoy it :D</p>
+      <p class="sub">
+        Learning new things is fun, but taking that and making something of
+        my own? Even better xD
+      </p>
+
+      <div class="talk">
+        <ul>
+          {links.map((link) => (
+            <li>
+              <a
+                href={link.url}
+                {...(link.url.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={link.icon} /></svg>
+                {link.name}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   </main>
 </Layout>
 
 <style>
-.hero {
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  text-align:center;
+.home {
+  --col: 36rem;
+  position: relative;
+  overflow-x: clip;
+  padding: 0 var(--container-padding);
 }
 
-.hero-title {
-  font-size:clamp(5rem,12vw,9rem);
-  line-height:.85;
-  margin:0;
-  font-family:var(--font-display);
-  color:var(--accent-color);
-  /* No opacity:0 start: Chrome ignores invisible elements for LCP. */
-  transform:translateY(30px);
-  filter:blur(12px);
-  animation:heroEnter .9s cubic-bezier(.22,1,.36,1) forwards;
+/* sky. */
+.sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 52rem;
+  background: linear-gradient(
+    180deg,
+    var(--sky-top) 0%,
+    color-mix(in srgb, var(--sky-mid) 92%, transparent) 40%,
+    color-mix(in srgb, var(--sky-mid) 55%, transparent) 70%,
+    color-mix(in srgb, var(--sky-mid) 18%, transparent) 88%,
+    transparent 100%
+  );
+  overflow: hidden;
 }
 
-.hero-subtitle {
-  margin-top:2rem;
-  font-size:1.1rem;
-  color:var(--secondary-text);
-  max-width:35rem;
-  line-height:1.7;
-  opacity:0;
-  transform:translateY(25px);
-  animation:heroFade .8s cubic-bezier(.22,1,.36,1) .25s forwards;
+.star {
+  position: absolute;
+  width: var(--s, 12px);
+  height: var(--s, 12px);
+  background: var(--star);
+  translate: -50% -50%;
+  animation: twinkle var(--t, 4s) ease-in-out var(--d, 0s) infinite alternate;
 }
 
-.links {
-  display:flex;
-  gap:1.2rem;
-  margin-top:1.8rem;
-  opacity:0;
-  transform:translateY(20px);
-  animation:heroFade .8s cubic-bezier(.22,1,.36,1) .45s forwards;
+.star.spark {
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
 }
 
-.links a {
-  width:2.8rem;
-  height:2.8rem;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:var(--secondary-text);
-  border:1px solid var(--border-color);
-  border-radius:50%;
-  transition:.2s ease;
+.star.plus {
+  --s: 9px;
+  clip-path: polygon(40% 0, 60% 0, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0 60%, 0 40%, 40% 40%);
+  background: var(--leaf);
 }
 
-.links svg {
-  width:1.25rem;
-  height:1.25rem;
+/* intro. */
+.intro {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  padding-top: 7.5rem;
+  text-align: center;
 }
 
-.links a:hover {
-  color:var(--accent-color);
-  border-color:var(--accent-color);
+.name {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  font-size: clamp(3.6rem, 10vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 
-@keyframes heroEnter {
+.first {
+  animation: slap 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.second {
+  margin: -0.16em 0 0 0.9em;
+  rotate: 2.5deg;
+  animation: slap 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+
+.name :global(.seal) {
+  position: absolute;
+  z-index: 1;
+  left: -0.6em;
+  top: 0.5em;
+  width: 1em;
+  height: 1em;
+  rotate: -12deg;
+  animation: slap 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+/* note. */
+.note {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 1.2rem;
+  width: min(100%, var(--col));
+  margin: 4.5rem auto 0;
+}
+
+.note p {
+  color: var(--primary-text);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.note .lead {
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+}
+
+.brush {
+  position: relative;
+  z-index: 0;
+  white-space: nowrap;
+}
+
+.brush svg {
+  position: absolute;
+  left: -2%;
+  bottom: -0.3em;
+  z-index: -1;
+  width: 104%;
+  height: 0.55em;
+  overflow: visible;
+}
+
+.brush path {
+  fill: none;
+  stroke: var(--accent-color);
+  stroke-width: 8;
+  stroke-linecap: round;
+  opacity: 0.7;
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: paint 0.9s ease-out 1.1s forwards;
+}
+
+/* desk. */
+.desk {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.5rem 1.75rem;
+  max-width: 60rem;
+  margin: 5rem auto 0;
+}
+
+.piece {
+  width: 14rem;
+  rotate: var(--r);
+  transition: box-shadow 0.25s ease, scale 0.3s cubic-bezier(0.16, 1, 0.3, 1), rotate 0.4s ease;
+}
+
+.piece:hover {
+  color: var(--ink);
+  scale: 1.04;
+  box-shadow: var(--sticker-shadow-lift);
+}
+
+.piece .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.piece .title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.piece .desc {
+  display: -webkit-box;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.45;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sticky {
+  min-height: 13rem;
+}
+
+.sticky .foot {
+  margin-top: auto;
+}
+
+/* somewhere in between. */
+.between {
+  position: relative;
+  z-index: 3;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 40rem;
+  display: grid;
+  justify-items: center;
+  max-width: 52rem;
+  margin: 4.5rem auto 0;
+  padding-bottom: 4rem;
+  text-align: center;
+}
+
+.statement {
+  margin-top: 0;
+  color: var(--primary-text);
+  font-size: clamp(2.2rem, 5.6vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.sub {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  color: var(--secondary-text);
+  font-size: 1.1rem;
+  line-height: 1.65;
+}
+
+.talk {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  margin-top: 3.5rem;
+}
+
+.talk ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  list-style: none;
+}
+
+.talk a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--card-text);
+  font-size: 0.92rem;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--border-color), var(--sticker-shadow);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+}
+
+.talk li:nth-child(odd) a {
+  rotate: -2deg;
+}
+
+.talk li:nth-child(even) a {
+  rotate: 2deg;
+}
+
+.talk a:hover {
+  color: var(--accent-color);
+  transform: translateY(-3px) scale(1.04);
+}
+
+/* big screens, notes scatter around. */
+@media (min-width: 1180px) {
+  .desk {
+    position: absolute;
+    inset: 0;
+    display: block;
+    max-width: none;
+    z-index: 4;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .desk > * {
+    position: absolute;
+    top: var(--y);
+    pointer-events: auto;
+  }
+
+  .onLeft {
+    right: calc(50% + var(--col) / 2 + 2.5rem + var(--dx));
+  }
+
+  .onRight {
+    left: calc(50% + var(--col) / 2 + 2.5rem + var(--dx));
+  }
+
+  .between {
+    width: var(--col);
+  }
+}
+
+@media (max-width: 1179px) {
+  .hideNarrow {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .intro {
+    padding-top: 5rem;
+  }
+
+  .note {
+    margin-top: 3.5rem;
+  }
+
+  .piece {
+    width: min(100%, 19rem);
+  }
+
+  .piece:nth-child(odd) {
+    margin-right: 2.5rem;
+  }
+
+  .piece:nth-child(even) {
+    margin-left: 2.5rem;
+  }
+
+  .sky {
+    height: 34rem;
+  }
+
+  .star.band {
+    display: none;
+  }
+
+  .piece .title {
+    font-size: 1.05rem;
+  }
+
+  .desk {
+    gap: 1.5rem 1.25rem;
+    margin-top: 3rem;
+  }
+
+}
+
+/* motion. */
+@keyframes slap {
   from {
-    transform:translateY(30px);
-    filter:blur(12px);
-  }
-
-  to {
-    transform:translateY(0);
-    filter:blur(0);
+    opacity: 0;
+    scale: 1.35;
   }
 }
 
-@keyframes heroFade {
+@keyframes paint {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes twinkle {
   from {
-    opacity:0;
-    transform:translateY(25px);
+    opacity: 0.25;
+    scale: 0.7;
   }
-
   to {
-    opacity:1;
-    transform:translateY(0);
+    opacity: 1;
+    scale: 1;
   }
 }
 
-@media(prefers-reduced-motion:reduce) {
-  .hero-title,
-  .hero-subtitle,
-  .hero-links {
-    animation:none;
-    opacity:1;
-    transform:none;
-    filter:none;
-  }
-}
-
-@media(max-width:768px) {
-  .hero h1 {
-    font-size:clamp(4rem,18vw,6rem);
+@media (prefers-reduced-motion: reduce) {
+  .star,
+  .first,
+  .second,
+  .name :global(.seal) {
+    animation: none;
   }
 
-  .links {
-    gap:1rem;
+  .brush path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .piece,
+  .talk a {
+    transition: none;
   }
 }
 </style>

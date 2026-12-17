@@ -1,199 +1,168 @@
-<div id="custom-cursor" class="custom-cursor"></div>
-<div id="cursor-follower" class="cursor-follower"></div>
+<div id="cursor" class="cursor" aria-hidden="true">
+  <svg class="arrow" viewBox="0 0 32 32">
+    <path class="cut" d="M5 3l20 11.5-8.6 2.4L12.4 26z" />
+    <path class="fill" d="M5 3l20 11.5-8.6 2.4L12.4 26z" />
+  </svg>
+  <span class="label"></span>
+</div>
 
 <style is:global>
   html.has-fancy-cursor,
   html.has-fancy-cursor body,
   html.has-fancy-cursor a,
   html.has-fancy-cursor button,
-  html.has-fancy-cursor input,
-  html.has-fancy-cursor textarea,
-  html.has-fancy-cursor select,
   html.has-fancy-cursor [role="button"] {
     cursor: none !important;
   }
 </style>
 
 <style>
-  .custom-cursor {
+  .cursor {
     position: fixed;
     top: 0;
     left: 0;
-    width: 7px;
-    height: 7px;
-    background: var(--cursor-dot);
-    border-radius: 50%;
-    pointer-events: none;
     z-index: 9999;
-    transform: translate(-50%, -50%);
-    transition:
-      width 0.14s ease,
-      height 0.14s ease,
-      opacity 0.18s ease,
-      background-color 0.18s ease,
-      transform 0.03s linear;
-    opacity: 0;
-    box-shadow: 0 0 10px var(--cursor-glow);
-    mix-blend-mode: var(--cursor-blend);
-  }
-
-  .cursor-follower {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 30px;
-    height: 30px;
-    border: 1px solid var(--cursor-ring);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--accent-color) 6%, transparent);
     pointer-events: none;
-    z-index: 9998;
-    transform: translate(-50%, -50%);
-    transition:
-      width 0.2s ease,
-      height 0.2s ease,
-      opacity 0.22s ease,
-      border-color 0.2s ease,
-      background-color 0.2s ease;
     opacity: 0;
-    box-shadow: var(--edge-highlight);
+    transition: opacity 0.2s ease;
   }
 
-  .custom-cursor.visible,
-  .cursor-follower.visible {
+  .cursor.visible {
     opacity: 1;
   }
 
-  .custom-cursor.active {
-    width: 0;
-    height: 0;
+  .arrow {
+    display: block;
+    width: 28px;
+    height: 28px;
+    /* arrow tip is where u click. */
+    translate: -4px -3px;
+    overflow: visible;
+    transform-origin: 4px 3px;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.3));
+    transition: scale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .arrow .cut {
+    fill: #f4f1e4;
+    stroke: #f4f1e4;
+    stroke-width: 5;
+    stroke-linejoin: round;
+  }
+
+  .arrow .fill {
+    fill: #a7c080;
+    stroke: #2d353b;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  .cursor.link .arrow {
+    scale: 1.18;
+  }
+
+  .cursor.link .arrow .fill {
+    fill: #83c092;
+  }
+
+  .cursor.pressed .arrow {
+    scale: 0.82;
+  }
+
+  .label {
+    position: absolute;
+    top: 20px;
+    left: 18px;
+    padding: 0.05rem 0.55rem 0.15rem;
+    border-radius: 0.35rem;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font-family: var(--font-hand);
+    font-size: 1.05rem;
+    white-space: nowrap;
+    box-shadow: var(--sticker-shadow);
     opacity: 0;
+    scale: 0.6;
+    rotate: -6deg;
+    transform-origin: 0 0;
+    transition: opacity 0.2s ease, scale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .cursor-follower.active {
-    width: 42px;
-    height: 42px;
-    border-color: var(--cursor-ring-active);
-    background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+  .cursor.link .label:not(:empty) {
+    opacity: 1;
+    scale: 1;
   }
 
-  .custom-cursor.pressed {
-    width: 5px;
-    height: 5px;
-  }
 
-  .cursor-follower.pressed {
-    width: 22px;
-    height: 22px;
-    background: color-mix(in srgb, var(--accent-color) 28%, transparent);
-  }
 
-  @media (hover: none), (pointer: coarse) {
-    .custom-cursor,
-    .cursor-follower {
-      display: none;
-    }
-  }
 </style>
 
 <script>
-  const cursor = document.getElementById("custom-cursor");
-  const follower = document.getElementById("cursor-follower");
+  const cursor = document.getElementById("cursor");
+  const arrow = cursor?.querySelector<SVGElement>(".arrow");
+  const label = cursor?.querySelector<HTMLElement>(".label");
 
-  const canUseCursor = window.matchMedia(
-    "(hover: hover) and (pointer: fine)"
-  ).matches;
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  if (!canUseCursor || !cursor || !follower) {
+  if (!fine || !cursor || !arrow || !label) {
     cursor?.remove();
-    follower?.remove();
   } else {
     document.documentElement.classList.add("has-fancy-cursor");
 
-    let mouseX = 0;
-    let mouseY = 0;
+    let x = -100;
+    let y = -100;
+    let lastX = x;
+    let tilt = 0;
+    let running = false;
 
-    let followerX = 0;
-    let followerY = 0;
+    // only runs while stuff moves, then chills.
+    const frame = () => {
+      const vx = x - lastX;
+      lastX = x;
+      tilt += (Math.max(-22, Math.min(22, vx * 1.4)) - tilt) * 0.2;
+      cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      arrow.style.rotate = `${tilt.toFixed(2)}deg`;
 
-    let visible = false;
+      const moving = !reduce && Math.abs(tilt) > 0.1;
 
-    const interactiveSelector =
-      "a, button, [role='button'], input, textarea, select, summary, label[for]";
-
-    const animate = () => {
-      followerX += (mouseX - followerX) * 0.15;
-      followerY += (mouseY - followerY) * 0.15;
-
-      cursor.style.transform =
-        `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
-
-      follower.style.transform =
-        `translate3d(${followerX}px, ${followerY}px, 0) translate(-50%, -50%)`;
-
-      requestAnimationFrame(animate);
+      if (moving) requestAnimationFrame(frame);
+      else running = false;
     };
 
-    const reveal = () => {
-      if (visible) return;
-
-      visible = true;
-      cursor.classList.add("visible");
-      follower.classList.add("visible");
+    const wake = () => {
+      if (running) return;
+      running = true;
+      requestAnimationFrame(frame);
     };
 
     document.addEventListener(
       "pointermove",
       (event) => {
-        mouseX = event.clientX;
-        mouseY = event.clientY;
-
-        reveal();
+        x = event.clientX;
+        y = event.clientY;
+        cursor.classList.add("visible");
+        wake();
       },
-      { passive: true }
+      { passive: true },
     );
 
+    // links get a lil handwritten label, cute.
     document.addEventListener("mouseover", (event) => {
-      const target = event.target;
-
-      if (!(target instanceof Element)) return;
-
-      const active = Boolean(
-        target.closest(interactiveSelector)
-      );
-
-      cursor.classList.toggle("active", active);
-      follower.classList.toggle("active", active);
+      const target = (event.target as Element).closest<HTMLElement>("a, button, [role='button'], [data-cursor]");
+      cursor.classList.toggle("link", Boolean(target));
+      if (!target) return;
+      const external = target instanceof HTMLAnchorElement && target.host !== location.host && target.protocol.startsWith("http");
+      label.textContent =
+        target.dataset.cursor ??
+        (target instanceof HTMLAnchorElement ? (external ? "visit" : target.protocol === "mailto:" ? "say hi" : "open") : "");
     });
 
-    document.addEventListener("pointerdown", () => {
-      cursor.classList.add("pressed");
-      follower.classList.add("pressed");
+    document.addEventListener("pointerdown", () => cursor.classList.add("pressed"));
+    document.addEventListener("pointerup", () => cursor.classList.remove("pressed"));
+
+    document.documentElement.addEventListener("mouseleave", () => {
+      cursor.classList.remove("visible", "link");
     });
-
-    document.addEventListener("pointerup", () => {
-      cursor.classList.remove("pressed");
-      follower.classList.remove("pressed");
-    });
-
-    window.addEventListener("mouseout", (event) => {
-      if (event.relatedTarget) return;
-
-      cursor.classList.remove(
-        "visible",
-        "active",
-        "pressed"
-      );
-
-      follower.classList.remove(
-        "visible",
-        "active",
-        "pressed"
-      );
-
-      visible = false;
-    });
-
-    animate();
   }
 </script>

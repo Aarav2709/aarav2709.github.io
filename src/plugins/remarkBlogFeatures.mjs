@@ -17,7 +17,7 @@ function titleParagraph(className, children) {
   };
 }
 
-// Removes and returns a directive's [label].
+// yoinks a directive's [label] and returns it.
 function takeLabel(node) {
   const first = node.children[0];
 

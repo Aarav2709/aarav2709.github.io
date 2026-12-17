@@ -1,4 +1,4 @@
-export const EMAIL = "aaravgupta2709@proton.me";
+const EMAIL = "aaravgupta2709@proton.me";
 
 export const socials = {
   github: {

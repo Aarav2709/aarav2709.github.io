@@ -1,6 +1,6 @@
 ---
 title: "Fun Run 2: Reborn"
-description: "A from-scratch recreation of Fun Run 2 with modern tech and brand new systems, led by me. Work in progress."
+description: "A recreation of Fun Run 2, built from scratch with modern tech and brand new systems, led by me. Still cooking xD"
 tech:
   - Lua
   - Solar2D

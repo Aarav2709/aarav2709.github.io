@@ -1,4 +1,8 @@
 ---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import Icon from "./Icon.astro";
+
 interface Props {
   title: string;
   description: string;
@@ -10,6 +14,13 @@ interface Props {
     url: string;
   }[];
   stars?: number;
+  cover?: ImageMetadata;
+  /** big row up top, or a tile in the grid. */
+  variant?: "feature" | "tile";
+  /** number shown on feature rows. */
+  index?: number;
+  /** load the pic asap, for stuff above the fold. */
+  priority?: boolean;
 }
 
 const {
@@ -20,38 +31,74 @@ const {
   live,
   buttons = [],
   stars = 0,
+  cover,
+  variant = "tile",
+  index = 0,
+  priority = false,
 } = Astro.props;
 
 const links = [
-  ...(github ? [{ text: "Source", url: github }] : []),
-  ...(live ? [{ text: "Live", url: live }] : []),
-  ...buttons,
+  ...(github ? [{ text: "Source", url: github, icon: "code" as const }] : []),
+  ...(live ? [{ text: "Live", url: live, icon: "arrow-up-right" as const }] : []),
+  ...buttons.map((b) => ({ ...b, icon: /download/i.test(b.text) ? ("download" as const) : ("arrow-up-right" as const) })),
 ];
+
+// a 720 wide copy for phones and small cards, plus the full one.
+const small = cover && (await getImage({ src: cover, width: Math.min(720, cover.width), format: "webp" }));
+const full = cover && (await getImage({ src: cover, format: "webp" }));
+const feature = variant === "feature";
 ---
 
-<article class="surface project reveal">
-  <div class="top">
-    <h2>{title}</h2>
-    {github && (
-      <p class="stars" aria-label={`${stars} GitHub ${stars === 1 ? "star" : "stars"}`}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M12 2.8l2.84 5.75 6.35.92-4.6 4.48 1.09 6.32L12 17.29l-5.68 2.98 1.09-6.32-4.6-4.48 6.35-.92L12 2.8Z" />
-        </svg>
-        {stars}
-      </p>
-    )}
-  </div>
+<article class:list={["card", variant]}>
+  {cover && small && full && (
+    <button
+      type="button"
+      class="stage"
+      data-viewer-src={full.src}
+      data-viewer-alt={`Screenshot of ${title}`}
+      aria-label={`View full screenshot of ${title}`}
+      style={`aspect-ratio: ${cover.width} / ${cover.height}`}
+    >
+      <span class="frame">
+        <img
+          src={small.src}
+          srcset={`${small.src} ${small.attributes.width ?? 720}w, ${full.src} ${cover.width}w`}
+          sizes={feature ? "(max-width: 860px) 88vw, 36rem" : "(max-width: 700px) 88vw, 22rem"}
+          alt={`Screenshot of ${title}`}
+          width={cover.width}
+          height={cover.height}
+          loading={priority ? "eager" : "lazy"}
+          fetchpriority={priority ? "high" : "auto"}
+          decoding="async"
+          draggable="false"
+        />
+      </span>
+    </button>
+  )}
 
-  <p class="description">{description}</p>
+  <div class="body">
+    {feature && <span class="label-sticker num" aria-hidden="true">{String(index).padStart(2, "0")}</span>}
 
-  <div class="bottom">
+    <div class="top">
+      <h2>{title}</h2>
+      {github && (
+        <p class="stars" aria-label={`${stars} GitHub ${stars === 1 ? "star" : "stars"}`}>
+          <Icon name="star" />
+          {stars}
+        </p>
+      )}
+    </div>
+
+    <p class="description">{description}</p>
+
     <ul class="tech" aria-label="Built with">
-      {tech.map((item) => <li class="tag">{item}</li>)}
+      {tech.map((item) => <li class="chip">{item}</li>)}
     </ul>
 
     <div class="links">
       {links.map((link) => (
-        <a href={link.url} target="_blank" rel="noopener noreferrer" class="button ext">
+        <a href={link.url} target="_blank" rel="noopener noreferrer" class="link">
+          <Icon name={link.icon} />
           {link.text}
         </a>
       ))}
@@ -60,67 +107,241 @@ const links = [
 </article>
 
 <style>
-.project {
-  display: grid;
-  gap: 0.75rem;
-  padding: 1.4rem 1.5rem;
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.6rem 0.6rem 1.1rem;
+  border-radius: 1rem;
+  background: var(--card);
+  color: var(--card-text);
+  box-shadow: inset 0 0 0 1px var(--border-color), var(--sticker-shadow);
+  transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+
+.card:hover {
+  translate: 0 -4px;
+  box-shadow: inset 0 0 0 1px var(--border-color), var(--sticker-shadow-lift);
+}
+
+/* box matches the screenshot, never cropped. */
+.stage {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--accent-color) 9%, var(--bg-color));
+  cursor: zoom-in;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: filter 0.4s ease;
+}
+
+.card:hover .frame img {
+  filter: brightness(1.06);
+}
+
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border-color);
+  pointer-events: none;
+}
+
+.stage:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
 }
 
 .top {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.3rem 1rem;
+  gap: 0.75rem;
 }
 
 h2 {
   color: var(--accent-color);
-  font-size: 1.45rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 .stars {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  color: var(--tertiary-text);
-  font-size: 0.9rem;
+  gap: 0.25rem;
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.stars svg {
-  width: 1rem;
-  height: 1rem;
+.stars :global(.icon) {
   color: var(--yellow);
 }
 
 .description {
-  color: var(--secondary-text);
-  line-height: 1.65;
+  color: var(--card-muted);
+  font-size: 0.93rem;
+  font-weight: 500;
+  line-height: 1.6;
 }
 
-.bottom {
+.tech {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 0.25rem;
-}
-
-.tech,
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.3rem;
   list-style: none;
 }
 
-.links .button {
-  padding: 0.35rem 0.8rem;
+.tech .chip {
+  background: var(--accent-alpha);
+  color: var(--card-text);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.8rem;
+  border-radius: 999px;
+  background: var(--accent-color);
+  color: var(--on-accent);
   font-size: 0.85rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.link:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+  transform: translateY(-2px);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+/* links sit at the bottom. */
+.card .body {
+  flex: 1;
+  padding: 0 0.55rem;
+}
+
+.card .description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.card .links {
+  margin-top: auto;
+  padding-top: 0.3rem;
+}
+
+/* feature, big screenshot beside the words. */
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(0.75rem, 1.6vw, 1.1rem);
+}
+
+.feature .body {
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0.5rem clamp(0.25rem, 2vw, 1.25rem) 0.5rem 0;
+}
+
+.feature .num {
+  font-size: 0.95rem;
+  font-family: var(--font-mono);
+  rotate: -3deg;
+}
+
+.feature .top {
+  width: 100%;
+}
+
+.feature h2 {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  letter-spacing: -0.04em;
+}
+
+.feature .description {
+  display: block;
+  font-size: 1.02rem;
+}
+
+.feature .links {
+  margin-top: 0;
+}
+
+@media (min-width: 861px) {
+  .feature:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+
+  .feature:nth-child(even) .stage {
+    order: 2;
+  }
+
+  .feature:nth-child(even) .body {
+    padding: 0.5rem 0 0.5rem clamp(0.25rem, 2vw, 1.25rem);
+  }
+}
+
+@media (max-width: 860px) {
+  .feature {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+    padding-bottom: 1.3rem;
+  }
+
+  .feature .body {
+    padding: 0 0.55rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .link,
+  .frame img {
+    transition: none;
+  }
 }
 </style>

@@ -1,6 +1,6 @@
 ---
 title: "FableFlight"
-description: "An open-source flight simulator written in Rust with WGSL shaders. I'm a core contributor and a member of the FableFlight team."
+description: "An open source flight simulator written in Rust with WGSL shaders. I'm a core contributor and part of the FableFlight team :D"
 tech:
   - Rust
   - WGSL

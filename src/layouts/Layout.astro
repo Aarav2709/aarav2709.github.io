@@ -31,14 +31,17 @@ const isHome = Astro.url.pathname === "/";
       document.documentElement.classList.add("js");
       try {
         if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
+        document.documentElement.dataset.sound = localStorage.getItem("sound") === "on" ? "on" : "off";
       } catch {}
     </script>
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="canonical" href={canonicalURL} />
     <link rel="alternate" type="application/rss+xml" title="AarusPortfolio Blog" href="/rss.xml" />
+    <link rel="preconnect" href="https://gateway.umami.is" crossorigin />
     <link rel="preload" href="/fonts/Satoshi-Medium.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Satoshi-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/gochi-hand-400-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <title>{title}</title>
 
@@ -121,7 +124,7 @@ const isHome = Astro.url.pathname === "/";
 
         const observer = new IntersectionObserver(
           (entries) => {
-            // Stagger only elements that appear together.
+            // only stagger stuff that shows up together.
             const appearing = entries.filter((entry) => entry.isIntersecting);
 
             appearing.forEach((entry, index) => {

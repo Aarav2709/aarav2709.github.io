@@ -1,6 +1,6 @@
 ---
 title: "ProdTab"
-description: "A clean Firefox start page extension in vanilla HTML, CSS and JS, with a clock, a greeting by name, and more. Inspired by snes19xx's browser start page."
+description: "A clean Firefox start page extension in vanilla HTML, CSS and JS, with a clock, a greeting by name, and more. Inspired by snes19xx's browser start page :)"
 tech:
   - HTML
   - CSS

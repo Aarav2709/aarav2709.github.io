@@ -1,32 +1,47 @@
 ---
+import Icon from "../components/Icon.astro";
 import PageHeader from "../components/PageHeader.astro";
 import Layout from "../layouts/Layout.astro";
-import { formatDate, getPosts, readingTime } from "../utils/blog";
+import { formatDate, getPosts } from "../utils/blog";
 
 const posts = await getPosts();
 ---
 
 <Layout title="Blog | AarusPortfolio" description="Thoughts, devlogs, experiments, and things I learn while building.">
   <main id="main-content" class="page">
-    <PageHeader title="Blog" description="Thoughts, devlogs, experiments, and things I learn while building." />
+    <PageHeader title="Blog" sticker="notebook" description="Thoughts, devlogs, experiments, and stuff I learn while building :)" />
 
-    <ul class="posts">
-      {posts.map((post) => (
-        <li class="reveal">
-          <a href={`/blog/${post.id}`} class="surface post">
-            <p class="muted">
+    <div class="nb ruled" id="blog-book" data-nb-single aria-label="Blog posts">
+      <div class="nb-pages">
+        {posts.map((post) => (
+          <article class="nb-page">
+            <p class="meta">
               <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-              <span aria-hidden="true"> · </span>
-              {readingTime(post.body)} min read
             </p>
-            <h2>{post.data.title}</h2>
+            <h2><a href={`/blog/${post.id}`}>{post.data.title}</a></h2>
             <p class="description">{post.data.description}</p>
-          </a>
-        </li>
-      ))}
-    </ul>
+            <a href={`/blog/${post.id}`} class="read" tabindex="-1" aria-hidden="true">
+              Read post <Icon name="arrow-right" />
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <div class="nb-bar" data-nb-bar="blog-book">
+      <button type="button" data-nb-prev aria-label="Previous page" data-cursor="back"><Icon name="arrow-left" /></button>
+      <p class="nb-count" aria-live="polite"><span data-nb-now>1</span> / <span data-nb-total>{posts.length}</span></p>
+      <button type="button" data-nb-next aria-label="Next page" data-cursor="turn"><Icon name="arrow-right" /></button>
+    </div>
   </main>
 </Layout>
+
+<script>
+  import { initNotebook } from "../scripts/notebook";
+
+  const book = document.getElementById("blog-book");
+  if (book) initNotebook(book);
+</script>
 
 <style>
 .page {
@@ -34,41 +49,87 @@ const posts = await getPosts();
   padding: 8rem var(--container-padding) 5rem;
 }
 
-.posts {
-  display: grid;
-  gap: 1rem;
-  max-width: var(--content-width);
+.nb {
+  --page-h: 25rem;
+  max-width: 44rem;
   margin: 0 auto;
-  list-style: none;
 }
 
-.post {
+.nb-page {
   display: grid;
-  gap: 0.5rem;
-  padding: 1.4rem 1.5rem;
-  color: inherit;
+  align-content: start;
+  gap: 0.9rem;
+  min-height: var(--page-h);
+}
+
+.meta {
+  justify-self: start;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-alpha);
+  color: var(--accent-color);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 h2 {
-  color: var(--accent-color);
-  font-size: 1.45rem;
+  font-size: clamp(1.8rem, 4.4vw, 2.6rem);
   font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h2 a {
+  color: var(--accent-color);
+}
+
+h2 a:hover {
+  color: var(--accent-hover);
 }
 
 .description {
-  color: var(--secondary-text);
-  line-height: 1.6;
+  color: var(--card-muted);
+  font-size: 1.05rem;
+  line-height: 1.9;
+}
+
+.read {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  justify-self: start;
+  margin-top: 0.4rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background: var(--accent-color);
+  color: var(--on-accent);
+  font-weight: 700;
+  transition: background-color 0.2s ease, translate 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.read:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+  translate: 3px 0;
 }
 
 @media (max-width: 640px) {
   .page {
     padding-top: 6.5rem;
+    padding-inline: 1.25rem;
   }
 
-  .post {
-    padding: 1.2rem;
+  .nb {
+    --page-h: 29rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .read {
+    transition: none;
   }
 }
 </style>

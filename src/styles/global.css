@@ -1,5 +1,6 @@
 @import "./variables.css";
 @import "./fonts.css";
+@import "./desk.css";
 
 * {
   margin: 0;
@@ -19,10 +20,7 @@ body {
   font-weight: 500;
   line-height: 1.6;
   color: var(--primary-text);
-  background:
-    radial-gradient(circle at 12% 10%, var(--glow-1), transparent 44%),
-    radial-gradient(circle at 88% 22%, var(--glow-2), transparent 40%),
-    linear-gradient(162deg, var(--bg-color) 0%, var(--bg-elevated) 100%);
+  background: var(--bg-color);
   font-size: var(--font-size-base);
   letter-spacing: 0.005em;
   overflow-x: hidden;
@@ -35,36 +33,38 @@ body {
   overscroll-behavior-y: none;
 }
 
+/* dot grid, fades out at the bottom. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(var(--pattern-color) 0.8px, transparent 0.8px);
-  background-size: 24px 24px;
-  opacity: 0.14;
   z-index: -3;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--dot) 1.1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 100%);
 }
 
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    var(--stripe-color) 0,
-    var(--stripe-color) 16px,
-    transparent 16px,
-    transparent 32px
-  );
-  opacity: 0.25;
-  z-index: -2;
+/* no text selecting except inputs. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 ::selection {
-  background: var(--accent-soft);
-  color: var(--primary-text);
+  background: var(--accent-color);
+  color: var(--on-accent);
+}
+
+html {
+  caret-color: var(--accent-color);
 }
 
 :focus-visible {
@@ -120,36 +120,18 @@ a:hover {
   color: var(--accent-hover);
 }
 
+/* slides up outta a blur, no fade so contrast and lcp stay happy. */
 .js .reveal {
-  /* Not 0: Chrome skips fully transparent elements for LCP, which delays it until JS reveals them. */
-  opacity: 0.01;
+  filter: blur(6px);
   transform: translateY(14px);
   transition:
-    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.6s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .js .reveal.visible {
-  opacity: 1;
+  filter: none;
   transform: none;
-}
-
-.surface {
-  border-radius: var(--rounded-corner);
-  background: var(--surface);
-  box-shadow: var(--edge-highlight), var(--shadow);
-  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform var(--spring);
-}
-
-a.surface:hover,
-.surface.interactive:hover {
-  background: var(--surface-hover);
-  box-shadow: var(--edge-highlight), var(--shadow-raised);
-}
-
-a.surface:active,
-.surface.interactive:active {
-  transform: var(--active);
 }
 
 .button {
@@ -189,27 +171,6 @@ a.surface:active,
   color: var(--on-accent);
 }
 
-.tag {
-  display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  background: var(--accent-alpha);
-  color: var(--accent-color);
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.ext::after {
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  background-color: currentColor;
-  content: "";
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
 .muted {
   color: var(--tertiary-text);
   font-size: 0.88rem;
@@ -231,24 +192,12 @@ samp {
 
 @media (prefers-reduced-motion: reduce) {
   .js .reveal {
-    opacity: 1;
+    filter: none;
     transform: none;
     transition: none;
   }
 
-  .surface,
   .button {
     transition: none;
-  }
-}
-
-@media (max-width: 768px) {
-  body::before {
-    background-size: 20px 20px;
-  }
-
-  body::after {
-    background-size: 36px 36px;
-    opacity: 0.2;
   }
 }

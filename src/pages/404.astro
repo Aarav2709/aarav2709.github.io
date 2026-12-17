@@ -1,17 +1,18 @@
 ---
+import Sticker from "../components/Sticker.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout title="Not found | AarusPortfolio" description="This page does not exist.">
   <main id="main-content" class="page">
     <section class="notFound">
-      <p class="code">404</p>
+      <p class="code"><span class="label-sticker">404</span><Sticker name="compass" class="lost" /></p>
 
-      <h1>Page not found</h1>
+      <h1>Page not found :(</h1>
 
       <p>
-        Whatever you were looking for is not here. It may have moved, or it
-        never existed.
+        Whatever you were looking for isn't here. It either moved, or it
+        never existed xD
       </p>
 
       <div class="links">
@@ -37,8 +38,31 @@ import Layout from "../layouts/Layout.astro";
   text-align: center;
 }
 
+.code :global(.lost) {
+  position: absolute;
+  right: -0.45em;
+  top: -0.4em;
+  width: 0.8em;
+  height: 0.8em;
+  rotate: 12deg;
+  animation: spin 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+
+@keyframes spin {
+  from {
+    rotate: -340deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code :global(.lost) {
+    animation: none;
+  }
+}
+
 .code {
-  color: var(--accent-color);
+  position: relative;
+  display: inline-block;
   font-family: var(--font-display);
   font-size: clamp(5rem, 16vw, 8rem);
   font-weight: 700;

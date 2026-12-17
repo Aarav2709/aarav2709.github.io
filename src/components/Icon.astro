@@ -1,0 +1,33 @@
+---
+// one icon set, 24px grid, 2px stroke, round caps. no mixing.
+interface Props {
+  name: "star" | "arrow-right" | "arrow-left" | "arrow-up-right" | "download" | "code";
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+
+const paths: Record<Props["name"], string> = {
+  star: "M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 5.9L12 16.8l-5.3 2.8 1.1-5.9L3.4 9.5l6-.8L12 3.2z",
+  "arrow-right": "M5 12h14M13 6l6 6-6 6",
+  "arrow-left": "M19 12H5M11 6l-6 6 6 6",
+  "arrow-up-right": "M7 17 17 7M8 7h9v9",
+  download: "M12 4v11M7 10l5 5 5-5M5 20h14",
+  code: "M9 8l-4 4 4 4M15 8l4 4-4 4",
+};
+
+const filled = name === "star";
+---
+
+<svg
+  class:list={["icon", className]}
+  viewBox="0 0 24 24"
+  fill={filled ? "currentColor" : "none"}
+  stroke="currentColor"
+  stroke-width={filled ? 1 : 2}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d={paths[name]} />
+</svg>

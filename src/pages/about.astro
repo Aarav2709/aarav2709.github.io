@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import PageHeader from "../components/PageHeader.astro";
-import { getAge } from "../utils/age";
+import Sticker from "../components/Sticker.astro";
 ---
 
 <Layout
@@ -9,41 +9,30 @@ import { getAge } from "../utils/age";
   description="How Aarav went from Linux at 5 and Scratch at 9 to Roblox games, open source, and web development."
 >
   <main id="main-content" class="page">
-    <PageHeader title="About me" />
+    <PageHeader
+      title="About me"
+      sticker="hi"
+      description="How I went from Linux at 5 and Scratch at 9 to games, open source, and the web :D"
+    />
 
     <section class="content">
-      <p class="reveal">
-        Hey, I'm Aarav. I'm a {getAge()} year old developer who loves creating
-        things with code.
-      </p>
-
-      <p class="reveal">
-        I have always been curious about how things work. Whether it is
-        software, computers, games, aircraft, or space, I enjoy understanding
-        the little details behind the things around me.
-      </p>
-
-      <h2 class="reveal">
-        How it started
-      </h2>
+      <h2 class="chapter reveal"><Sticker name="terminal" class="chapterSticker" /><span>How it started</span></h2>
 
       <p class="reveal">
         My interest in computers started when I was around 5 years old.
         My uncle introduced me to computers and showed me the basics of Linux
         and how computers worked. I was fascinated by the fact that a machine
-        could be controlled, customized, and used to create almost anything.
+        could be controlled, customized, and used to create almost anything :D
       </p>
 
       <p class="reveal">
         A few years later, when I was 9, I started programming with Scratch.
         What started as making simple animations and small projects slowly
         became something much bigger. I spent a lot of time experimenting,
-        learning, and trying to create things that were actually fun to use.
+        learning, and trying to make things that were actually fun to use :)
       </p>
 
-      <h2 class="reveal">
-        From games to software
-      </h2>
+      <h2 class="chapter reveal"><Sticker name="game" class="chapterSticker" /><span>From games to software</span></h2>
 
       <p class="reveal">
         After Scratch started feeling limiting, I started exploring game
@@ -64,12 +53,10 @@ import { getAge } from "../utils/age";
         Python, started sharing my work on GitHub, and moved into web
         development. Since then, I have enjoyed building websites,
         experimenting with new technologies, and creating projects that solve
-        problems or simply exist because I wanted to make them.
+        problems or just exist because I wanted to make them xD
       </p>
 
-      <h2 class="reveal">
-        What I build
-      </h2>
+      <h2 class="chapter reveal"><Sticker name="rocket" class="chapterSticker" /><span>What I build</span></h2>
 
       <p class="reveal">
         I enjoy building things across different areas. Most of my projects
@@ -81,75 +68,168 @@ import { getAge } from "../utils/age";
         I like researching before starting projects, understanding how things
         work, and then putting my own ideas into them. The process of learning
         something and then creating something with it is probably my favourite
-        part of programming.
+        part of programming :D
       </p>
 
-      <h2 class="reveal">
-        Outside of coding
-      </h2>
+      <h2 class="chapter reveal"><Sticker name="planet" class="chapterSticker" /><span>Outside of coding</span></h2>
 
       <p class="reveal">
         Programming is a huge part of my life, but I have plenty of other
-        interests too.
+        interests too :)
       </p>
 
       <p class="reveal">
-        I am a huge aviation and astrophysics nerd. I can spend hours reading
+        I'm a huge aviation and astrophysics nerd. I can spend hours reading
         about aircraft, space, and everything happening beyond our planet. I
         also enjoy reading books, especially science fiction and fiction.
       </p>
 
       <p class="reveal">
-        When I am not coding, I am usually solving cubes, improving my typing
-        speed, or falling into random rabbit holes about technology, science,
-        and how things work.
+        When I'm not coding, I'm usually solving cubes, grinding my typing
+        speed, or falling down random rabbit holes about tech, science, and
+        how things work xD
       </p>
 
-      <p class="reveal">
-        I build things because I genuinely enjoy it. Learning something new
-        is exciting, but taking that knowledge and creating something of my
-        own is even better.
+      <p class="closing sticky reveal" style="--c: var(--leaf)">
+        <span class="tape" aria-hidden="true"></span>
+        I build stuff cause I genuinely enjoy it. Learning new things is fun,
+        but taking that and making something of my own? Even better :D
       </p>
 
     </section>
+
+    <div class="floaters" aria-hidden="true">
+      <Sticker name="laptop" class="f1" />
+      <Sticker name="plane" class="f2" />
+      <Sticker name="cube" class="f3" />
+      <Sticker name="books" class="f4" />
+      <Sticker name="star" class="f5" />
+    </div>
   </main>
 </Layout>
 
 <style>
 .page {
+  position: relative;
   min-height: 100vh;
+  overflow-x: clip;
   padding: 8rem var(--container-padding) 5rem;
 }
 
 .content {
-  max-width: var(--content-width);
+  position: relative;
+  max-width: 38rem;
   margin: 0 auto;
+  padding-left: 3.25rem;
 }
 
-h2 {
-  margin: 3rem 0 0.8rem;
-  color: var(--accent-color);
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.035em;
+/* the vine, chapters hang off it. */
+.content::before {
+  content: "";
+  position: absolute;
+  top: 0.6rem;
+  bottom: 9rem;
+  left: 1.1rem;
+  width: 2px;
+  background: repeating-linear-gradient(180deg, var(--accent-color) 0 10px, transparent 10px 18px);
+  opacity: 0.55;
 }
 
-p {
-  margin-bottom: 1.1rem;
+.content p {
+  margin-bottom: 1.25rem;
   color: var(--primary-text);
   font-size: 1.08rem;
   line-height: 1.8;
 }
 
-p:first-of-type {
-  color: var(--secondary-text);
-  font-size: 1.25rem;
-  line-height: 1.6;
+.chapter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 3.5rem 0 1.1rem;
+  font-size: clamp(1.6rem, 3.4vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
-@media (max-width: 768px) {
-  .page {
-    padding-top: 6.5rem;
+.chapter:first-child {
+  margin-top: 0;
+}
+
+.chapter span {
+  padding: 0.02em 0.32em 0.1em;
+  border-radius: 0.18em;
+  background: var(--accent-alpha);
+  color: var(--accent-color);
+}
+
+.chapter :global(.chapterSticker) {
+  position: absolute;
+  left: -3.6rem;
+  width: 2.8rem;
+  height: 2.8rem;
+  rotate: -8deg;
+  transition: rotate 0.4s cubic-bezier(0.16, 1, 0.3, 1), scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chapter:hover .chapter :global(.chapterSticker) {
+  rotate: 10deg;
+  scale: 1.15;
+}
+
+.content .closing {
+  margin: 3.5rem 0 0 -1rem;
+  padding: 1.6rem 1.5rem 1.4rem;
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.6;
+  rotate: -1.5deg;
+}
+
+.floaters :global(.sticker) {
+  position: absolute;
+  z-index: 2;
+  width: 4.8rem;
+  height: 4.8rem;
+}
+
+.floaters :global(.f1) { top: 16rem; left: calc(50% - 31rem); rotate: -10deg; }
+.floaters :global(.f2) { top: 34rem; left: calc(50% + 25rem); rotate: 12deg; }
+.floaters :global(.f3) { top: 64rem; left: calc(50% - 30rem); rotate: 8deg; }
+.floaters :global(.f4) { top: 86rem; left: calc(50% + 26rem); rotate: -6deg; }
+.floaters :global(.f5) { top: 106rem; left: calc(50% - 28rem); rotate: 14deg; scale: 0.8; }
+
+@media (max-width: 1100px) {
+  .floaters {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding-left: 2.6rem;
+  }
+
+  .content::before {
+    left: 0.8rem;
+  }
+
+  .chapter :global(.chapterSticker) {
+    left: -2.9rem;
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .content .closing {
+    margin-left: -0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter :global(.chapterSticker) {
+    transition: none;
   }
 }
 </style>

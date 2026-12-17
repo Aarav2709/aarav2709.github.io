@@ -3,14 +3,11 @@ import { formatDate } from "../utils/blog";
 
 interface Props {
   date: Date;
-  minutes: number;
 }
 
-const { date, minutes } = Astro.props;
+const { date } = Astro.props;
 ---
 
 <p class="muted">
   <time datetime={date.toISOString()}>{formatDate(date)}</time>
-  <span aria-hidden="true"> · </span>
-  {minutes} min read
 </p>

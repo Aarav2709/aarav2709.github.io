@@ -1,13 +1,20 @@
 ---
 import { getCollection } from "astro:content";
 import PageHeader from "../components/PageHeader.astro";
+import ImageViewer from "../components/ImageViewer.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import Layout from "../layouts/Layout.astro";
+import { covers } from "../utils/covers";
 import { withRepoStats } from "../utils/github";
 
 const projects = (await withRepoStats(await getCollection("projects"))).sort(
   (a, b) => a.data.order - b.data.order || b.stars - a.stars,
 );
+
+// top four get big rows, the rest go in the grid.
+const featured = projects.slice(0, 4);
+const rest = projects.slice(4);
+
 ---
 
 <Layout
@@ -17,11 +24,30 @@ const projects = (await withRepoStats(await getCollection("projects"))).sort(
   <main id="main-content" class="page">
     <PageHeader
       title="Projects"
-      description="Things I have built, from mod managers and launchers to games and tools I wanted to exist."
+      sticker="folder"
+      description="Stuff I've built, from mod managers and launchers to games and tools I just wanted to exist :)"
     />
 
-    <div class="projects">
-      {projects.map((project) => (
+    <div class="features">
+      {featured.map((project, i) => (
+        <ProjectCard
+          variant="feature"
+          index={i + 1}
+          title={project.data.title}
+          description={project.data.description}
+          tech={project.data.tech}
+          github={project.data.github}
+          live={project.data.live}
+          buttons={project.data.buttons}
+          stars={project.stars}
+          cover={covers[project.id]}
+          priority={i < 2}
+        />
+      ))}
+    </div>
+
+    <div class="grid">
+      {rest.map((project) => (
         <ProjectCard
           title={project.data.title}
           description={project.data.description}
@@ -30,10 +56,12 @@ const projects = (await withRepoStats(await getCollection("projects"))).sort(
           live={project.data.live}
           buttons={project.data.buttons}
           stars={project.stars}
+          cover={covers[project.id]}
         />
       ))}
     </div>
   </main>
+  <ImageViewer />
 </Layout>
 
 <style>
@@ -42,11 +70,22 @@ const projects = (await withRepoStats(await getCollection("projects"))).sort(
   padding: 8rem var(--container-padding) 5rem;
 }
 
-.projects {
-  display: grid;
-  gap: 1rem;
-  max-width: var(--content-width);
+.features,
+.grid {
+  max-width: 72rem;
   margin: 0 auto;
+}
+
+.features {
+  display: grid;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem;
 }
 
 @media (max-width: 640px) {

@@ -22,7 +22,7 @@ function addClass(node, className) {
   node.properties = { ...node.properties, className: [...classes, className] };
 }
 
-// Mirrors github-slugger so ids match Astro's headings.
+// copies github-slugger so ids match astro's headings.
 function createSlugger() {
   const seen = new Map();
 
@@ -72,7 +72,7 @@ function enhanceDiff(pre) {
   }
 }
 
-// GFM task list checkboxes have no label; name them after their item text.
+// task checkboxes got no label, so name them after the item.
 function labelTaskCheckbox(item) {
   const checkbox = item.children?.find(
     (child) => isElement(child, "input") && child.properties?.type === "checkbox",

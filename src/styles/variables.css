@@ -1,4 +1,4 @@
-/* Dark (Everforest) is the default theme. */
+/* dark everforest is the default. */
 :root {
   color-scheme: dark;
 
@@ -11,7 +11,6 @@
   --yellow: #dbbc7f;
 
   --bg-color: #232d31;
-  --bg-elevated: #2c373b;
   --bg-panel-strong: #344147;
   --code-bg: #1b2225;
 
@@ -20,37 +19,45 @@
   --tertiary-text: #95a68c;
 
   --border-color: rgba(167, 192, 128, 0.2);
-  --glass-bg: rgba(35, 45, 49, 0.72);
   --surface: rgba(167, 192, 128, 0.06);
   --surface-hover: rgba(167, 192, 128, 0.12);
   --accent-alpha: rgba(167, 192, 128, 0.16);
   --on-accent: #1e2629;
 
-  --glow-1: rgba(167, 192, 128, 0.18);
-  --glow-2: rgba(127, 187, 179, 0.14);
-  --pattern-color: rgba(167, 192, 128, 0.17);
-  --stripe-color: rgba(167, 192, 128, 0.06);
+  --dot: rgba(167, 192, 128, 0.16);
+  --card: #2d3a37;
+  --card-text: #e2dbc8;
+  --card-muted: #a9b99b;
+  --card-line: rgba(167, 192, 128, 0.14);
+  --ink: #2d353b;
+  --sticker-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 24px -6px rgba(0, 0, 0, 0.45);
+  --sticker-shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.25), 0 26px 44px -10px rgba(0, 0, 0, 0.55);
 
-  --cursor-dot: #eefbcf;
-  --cursor-glow: rgba(232, 247, 194, 0.66);
-  --cursor-ring: rgba(181, 214, 145, 0.58);
-  --cursor-ring-active: rgba(232, 247, 194, 0.75);
-  --cursor-blend: screen;
+  /* sticker inks, same in both themes cuz paper. */
+  --leaf: #a7c080;
+  --sky: #7fbbb3;
+  --moss: #83c092;
+  --label-dark: #2f4a3c;
+  --label-dark-text: #d3e8b4;
+
+  /* night sky on home. */
+  --sky-top: #161e21;
+  --sky-mid: #1d282b;
+  --star: #eefbcf;
 
   --edge-highlight: inset 0 1px 0 rgba(233, 236, 210, 0.07);
   --shadow: 0 1px 2px rgba(10, 14, 15, 0.22), 0 4px 12px rgba(10, 14, 15, 0.16);
   --shadow-raised: 0 2px 4px rgba(10, 14, 15, 0.22), 0 12px 28px rgba(10, 14, 15, 0.3);
-  --blur: blur(14px) saturate(160%);
 
   --font-family: "Satoshi", system-ui, sans-serif;
   --font-display: "Satoshi", system-ui, sans-serif;
+  --font-hand: "Gochi Hand", "Segoe Print", cursive;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
 
   --section-size: clamp(1.65rem, 3.5vw, 2.3rem);
 
   --font-size-base: 1rem;
 
-  --container-max: 64rem;
   --content-width: 46rem;
   --container-padding: 2rem;
 
@@ -58,11 +65,11 @@
   --rounded-corner-small: 0.65rem;
 
   --transition-smooth: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  --spring: 0.35s cubic-bezier(0.17, 0.89, 0.32, 1.28);
+  --spring: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   --active: scale(0.97);
 }
 
-/* Light "paper" theme. */
+/* light paper theme. */
 :root[data-theme="light"] {
   color-scheme: light;
 
@@ -75,7 +82,6 @@
   --yellow: #8a6500;
 
   --bg-color: #eef0e2;
-  --bg-elevated: #e8eadb;
   --bg-panel-strong: #dde2cb;
   --code-bg: #1f2a24;
 
@@ -84,22 +90,23 @@
   --tertiary-text: #5c6b54;
 
   --border-color: rgba(77, 112, 48, 0.22);
-  --glass-bg: rgba(246, 247, 238, 0.75);
   --surface: rgba(77, 112, 48, 0.06);
   --surface-hover: rgba(77, 112, 48, 0.11);
   --accent-alpha: rgba(77, 112, 48, 0.14);
   --on-accent: #f4f5ec;
 
-  --glow-1: rgba(143, 176, 95, 0.12);
-  --glow-2: rgba(53, 167, 124, 0.06);
-  --pattern-color: rgba(77, 112, 48, 0.18);
-  --stripe-color: rgba(77, 112, 48, 0.03);
+  --dot: rgba(77, 112, 48, 0.2);
+  --card: #f7f8ef;
+  --card-text: #2a3527;
+  --card-muted: #4c5c45;
+  --card-line: rgba(77, 112, 48, 0.14);
+  --sticker-shadow: 0 1px 2px rgba(60, 72, 40, 0.15), 0 10px 24px -8px rgba(60, 72, 40, 0.3);
+  --sticker-shadow-lift: 0 2px 4px rgba(60, 72, 40, 0.15), 0 26px 44px -12px rgba(60, 72, 40, 0.4);
 
-  --cursor-dot: #3f5f25;
-  --cursor-glow: rgba(77, 112, 48, 0.35);
-  --cursor-ring: rgba(77, 112, 48, 0.55);
-  --cursor-ring-active: rgba(63, 95, 37, 0.8);
-  --cursor-blend: normal;
+  /* morning sky for light mode. */
+  --sky-top: #cfe0d2;
+  --sky-mid: #e3ebd8;
+  --star: #4d7030;
 
   --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
   --shadow: 0 1px 2px rgba(60, 72, 40, 0.08), 0 4px 12px rgba(60, 72, 40, 0.06);

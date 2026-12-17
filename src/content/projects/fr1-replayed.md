@@ -1,6 +1,6 @@
 ---
 title: "Fun Run 1: Replayed"
-description: "A from-scratch recreation of the original Fun Run with modern tech and brand new systems, led by Notedire. Work in progress."
+description: "A recreation of the original Fun Run, built from scratch with modern tech and brand new systems, led by Notedire. Still cooking :)"
 tech:
   - Lua
   - Solar2D
