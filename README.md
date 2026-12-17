@@ -3,7 +3,7 @@
 My personal portfolio and blog, built with Astro and deployed to GitHub Pages at [aarav2709.github.io](https://aarav2709.github.io).
 
 <p align="center">
-  <img src="image.png" alt="AarusPortfolio Banner" />
+  <img src="ss.png" alt="AarusPortfolio Banner" />
 </p>
 
 ## Features
